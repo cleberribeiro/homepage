@@ -9,6 +9,10 @@ export default defineConfig({
   // TODO: substitua pelo domínio definitivo (usado no RSS, canonical e hreflang).
   site: 'https://cleberribeiro.com',
   trailingSlash: 'ignore',
+  server: {
+    // Libera o domínio (e subdomínios, ex.: www) no `astro dev` e `astro preview`.
+    allowedHosts: ['.cleberribeiro.com', '.cleberribeiro.com.br'],
+  },
   integrations: [mdx()],
   i18n: {
     defaultLocale: 'pt',
