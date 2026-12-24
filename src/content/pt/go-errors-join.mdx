@@ -1,0 +1,27 @@
+---
+title: 'errors.Join combina vários erros sem perder nenhum'
+type: til
+date: 2026-12-22
+tags: [go]
+draft: false
+---
+
+Desde o Go 1.20, `errors.Join` agrega vários erros num só — e `errors.Is` / `errors.As` continuam enxergando cada um deles.
+
+```go title="validate.go"
+func validate(u User) error {
+	var errs []error
+	if u.Name == "" {
+		errs = append(errs, ErrEmptyName)
+	}
+	if u.Age < 0 {
+		errs = append(errs, ErrInvalidAge)
+	}
+	return errors.Join(errs...) // nil se a lista estiver vazia
+}
+
+err := validate(User{})
+errors.Is(err, ErrInvalidAge) // true
+```
+
+A mensagem final junta os erros com quebra de linha — ótimo para validações que precisam reportar tudo de uma vez.

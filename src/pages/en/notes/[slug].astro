@@ -1,0 +1,11 @@
+---
+import NoteView from '../../../views/NoteView.astro';
+import MissingTranslationView from '../../../views/MissingTranslationView.astro';
+import { notePaths } from '../../../lib/notes';
+
+export const getStaticPaths = () => notePaths('en');
+
+const { note, missing } = Astro.props;
+---
+
+{note ? <NoteView locale="en" note={note} /> : missing && <MissingTranslationView locale="en" original={missing} />}

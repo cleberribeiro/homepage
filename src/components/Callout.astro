@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, t } from '../i18n/ui';
+
+// Uso no MDX (sem import): <Callout type="warning" title="Opcional">…</Callout>
+interface Props {
+  type?: 'note' | 'warning';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const tr = t(getLocale(Astro.currentLocale));
+const heading = title ?? (type === 'warning' ? tr('callout.warning') : tr('callout.note'));
+---
+
+<aside class="flex gap-3 rounded-lg border border-subtle bg-surface px-5 py-4" role="note">
+  <Icon name={type === 'warning' ? 'alert' : 'info'} size={18} class="mt-[5px] shrink-0 text-(--accent-on-surface)" />
+  <div class="min-w-0 text-base/[26px]">
+    <p class="font-bold text-ink">{heading}</p>
+    <div class="mt-1 text-muted [&>*+*]:mt-3"><slot /></div>
+  </div>
+</aside>

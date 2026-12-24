@@ -1,0 +1,24 @@
+/* Tema Giscus alinhado aos tokens do DESIGN.md (modo claro). */
+@import url('https://giscus.app/themes/light.css');
+
+main {
+  --color-canvas-default: #f6f4ef;
+  --color-canvas-subtle: #ece8df;
+  --color-canvas-overlay: #f6f4ef;
+  --color-canvas-inset: #ece8df;
+  --color-fg-default: #1c1917;
+  --color-fg-muted: #57534e;
+  --color-fg-subtle: #57534e;
+  --color-border-default: #d6d0c4;
+  --color-border-muted: #d6d0c4;
+  --color-accent-fg: #b45309;
+  --color-accent-emphasis: #b45309;
+  --color-accent-muted: rgb(180 83 9 / 40%);
+  --color-accent-subtle: #ece8df;
+  --color-btn-primary-bg: #b45309;
+  --color-btn-primary-hover-bg: #92400e;
+  --color-btn-primary-text: #f6f4ef;
+  --color-btn-primary-border: #b45309;
+  --color-btn-primary-hover-border: #92400e;
+  --color-segmented-control-bg: #ece8df;
+}

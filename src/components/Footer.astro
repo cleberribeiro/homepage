@@ -1,0 +1,17 @@
+---
+import { SITE } from '../config';
+import { routePath, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tr = t(locale);
+---
+
+<footer class="mt-auto border-t border-subtle">
+  <div class="meta mx-auto flex max-w-reading flex-wrap items-center justify-between gap-2 px-6 py-6 text-muted">
+    <span>© {new Date().getFullYear()} {SITE.author}</span>
+    <a href={routePath(locale, 'rss')} class="hover:text-accent">{tr('footer.rss')}</a>
+  </div>
+</footer>

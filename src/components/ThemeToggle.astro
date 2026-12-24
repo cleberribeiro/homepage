@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const tr = t(Astro.props.locale);
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="inline-flex size-8 items-center justify-center rounded-[6px] border border-subtle text-muted hover:text-ink"
+  data-label-light={tr('theme.toLight')}
+  data-label-dark={tr('theme.toDark')}
+  aria-label={tr('theme.toDark')}
+>
+  <Icon name="moon" class="dark:hidden" />
+  <Icon name="sun" class="hidden dark:block" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const stored = (): string | null => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
+  function apply(dark: boolean) {
+    root.classList.toggle('dark', dark);
+    if (button) {
+      button.setAttribute('aria-label', (dark ? button.dataset.labelLight : button.dataset.labelDark) ?? '');
+    }
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
+  }
+
+  apply(root.classList.contains('dark'));
+
+  button?.addEventListener('click', () => {
+    const dark = !root.classList.contains('dark');
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      /* armazenamento indisponível: vale só para esta página */
+    }
+    apply(dark);
+  });
+
+  media.addEventListener('change', (e) => {
+    if (!stored()) apply(e.matches);
+  });
+</script>

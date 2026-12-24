@@ -1,0 +1,19 @@
+---
+import { SITE } from '../config';
+
+interface Props {
+  size: 48 | 72 | 100;
+  class?: string;
+}
+const { size, class: className } = Astro.props;
+---
+
+<img
+  src="/avatar.svg"
+  width={size}
+  height={size}
+  alt={SITE.author}
+  class:list={['shrink-0 rounded-full border border-subtle bg-surface', className]}
+  loading={size === 48 ? 'lazy' : 'eager'}
+  decoding="async"
+/>

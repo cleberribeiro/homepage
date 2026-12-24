@@ -1,0 +1,112 @@
+---
+import FeedItem from './FeedItem.astro';
+import { groupByMonth, topTags, type Note } from '../lib/notes';
+import { monthYear } from '../lib/dates';
+import { routePath, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  notes: Note[];
+  locale: Locale;
+}
+const { notes, locale } = Astro.props;
+const tr = t(locale);
+const tags = topTags(notes);
+const groups = groupByMonth(notes);
+const typeFilters = [
+  { value: 'all', label: tr('feed.all') },
+  { value: 'article', label: tr('feed.articles') },
+  { value: 'til', label: tr('feed.tils') },
+];
+const pill = 'rounded-full px-3 py-1 meta';
+---
+
+<section aria-labelledby="feed-heading" data-feed>
+  <h2 id="feed-heading" class="sr-only">{tr('feed.heading')}</h2>
+
+  <div role="group" aria-label={tr('feed.filter')} class="flex flex-wrap items-center gap-2 border-b border-subtle pb-4">
+    {
+      typeFilters.map((f) => (
+        <button
+          type="button"
+          data-filter-type={f.value}
+          aria-pressed={f.value === 'all' ? 'true' : 'false'}
+          class:list={[
+            pill,
+            'cursor-pointer text-muted hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:hover:text-on-accent',
+          ]}
+        >
+          {f.label}
+        </button>
+      ))
+    }
+    {
+      tags.length > 0 && (
+        <span class="mx-1 h-4 w-px bg-subtle" aria-hidden="true" />
+      )
+    }
+    {
+      tags.map((tag) => (
+        <button
+          type="button"
+          data-filter-tag={tag}
+          aria-pressed="false"
+          class:list={[
+            pill,
+            'cursor-pointer border border-transparent bg-surface text-ink hover:border-subtle aria-pressed:border-accent aria-pressed:text-(--accent-on-surface)',
+          ]}
+        >
+          #{tag}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    groups.map((group) => (
+      <div data-feed-group class="mt-8">
+        <h3 class="meta text-muted">{monthYear(group.date, locale)}</h3>
+        <ul class="divide-y divide-subtle">
+          {group.items.map((note) => (
+            <FeedItem note={note} locale={locale} />
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+
+  <p data-feed-empty hidden class="mt-8 text-muted">{tr('feed.empty')}</p>
+
+  <p class="mt-10">
+    <a href={routePath(locale, 'archive')} class="meta text-accent hover:text-ink">
+      {tr('feed.archive')}
+    </a>
+  </p>
+</section>
+
+<script>
+  for (const feed of document.querySelectorAll<HTMLElement>('[data-feed]')) {
+    const typeButtons = [...feed.querySelectorAll<HTMLButtonElement>('[data-filter-type]')];
+    const tagButtons = [...feed.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
+    const items = [...feed.querySelectorAll<HTMLElement>('[data-feed-item]')];
+    const groups = [...feed.querySelectorAll<HTMLElement>('[data-feed-group]')];
+    const empty = feed.querySelector<HTMLElement>('[data-feed-empty]');
+    let type = 'all';
+    let tag: string | null = null;
+
+    const update = () => {
+      for (const b of typeButtons) b.setAttribute('aria-pressed', String(b.dataset.filterType === type));
+      for (const b of tagButtons) b.setAttribute('aria-pressed', String(b.dataset.filterTag === tag));
+      for (const item of items) {
+        const okType = type === 'all' || item.dataset.type === type;
+        const okTag = !tag || (item.dataset.tags ?? '').split('|').includes(tag);
+        item.hidden = !(okType && okTag);
+      }
+      for (const g of groups) g.hidden = !g.querySelector('[data-feed-item]:not([hidden])');
+      if (empty) empty.hidden = groups.some((g) => !g.hidden);
+    };
+
+    for (const b of typeButtons) b.addEventListener('click', () => ((type = b.dataset.filterType ?? 'all'), update()));
+    for (const b of tagButtons)
+      b.addEventListener('click', () => ((tag = tag === b.dataset.filterTag ? null : (b.dataset.filterTag ?? null)), update()));
+  }
+</script>

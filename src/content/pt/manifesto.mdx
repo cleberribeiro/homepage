@@ -1,0 +1,62 @@
+---
+title: 'Manifesto: um caderno técnico aberto'
+type: article
+date: 2026-12-24
+tags: [escrita, arquitetura]
+summary: 'Por que este site existe, como ele é construído e o que você vai encontrar por aqui.'
+draft: false
+---
+
+Este é o meu caderno de engenharia, aberto. Não é um portfólio nem uma vitrine: é o lugar onde registro o que estou estudando, as decisões que tomei e — principalmente — as que eu tomaria diferente hoje.
+
+## Dois formatos, um só fluxo
+
+Tudo aqui aparece numa linha do tempo única, em dois formatos:
+
+- **Artigos** são ensaios mais longos, com contexto, trade-offs e uma conclusão (mesmo que provisória).
+- **TILs** (_Today I Learned_) são notas curtas: um comando, um detalhe de uma API, um comportamento que me surpreendeu.
+
+> Escrever é a forma mais barata de descobrir que você ainda não entendeu algo.
+>
+> <cite>— uma regra que tento seguir</cite>
+
+## Como o site é construído
+
+A arquitetura é deliberadamente pequena. Não há banco de dados, CMS nem painel administrativo: cada nota é um arquivo `.mdx` versionado no Git, validado por um schema no build.
+
+```ts title="src/content.config.ts" caption="O schema que valida cada nota no build."
+const notes = defineCollection({
+  loader: glob({ base: './src/content', pattern: '{pt,en}/**/[^_]*.mdx' }),
+  schema: z.object({
+    title: z.string(),
+    type: z.enum(['article', 'til']),
+    date: z.coerce.date(),
+    tags: z.array(z.string()),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+```
+
+Criar uma nota nova é um comando:
+
+```sh
+make til t="Como o errors.Join funciona em Go"
+```
+
+<Callout type="note">
+  O JavaScript no navegador é mínimo: só o alternador de tema, o botão de copiar código, o filtro do feed e os comentários usam scripts. O resto é HTML estático.
+</Callout>
+
+## Colofão
+
+- **Framework:** Astro com MDX e coleções de conteúdo tipadas.
+- **Estilo:** Tailwind CSS sobre variáveis CSS semânticas, com temas claro e escuro.
+- **Tipografia:** Zilla Slab nos títulos, Lato no corpo e Red Hat Mono em código e metadados.
+- **Publicação:** Git → build estático → Nginx.
+
+<Callout type="warning" title="Sobre as traduções">
+  Nem toda nota terá versão em inglês. Quando não houver, o seletor `PT | EN` mostra um aviso em vez de uma página de erro.
+</Callout>
+
+Se algo aqui estiver errado ou puder ser melhor explicado, os comentários abaixo estão abertos.

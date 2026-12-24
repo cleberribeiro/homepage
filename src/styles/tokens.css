@@ -1,0 +1,27 @@
+/* Design tokens — DESIGN.md §2 */
+:root {
+  --bg-primary: #f6f4ef;
+  --bg-surface: #ece8df;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --accent: #b45309;
+  --border: #d6d0c4;
+  /* Texto sobre fundo --accent (selo CR, filtro ativo). */
+  --on-accent: #f6f4ef;
+  /* Texto pequeno em destaque sobre --bg-surface (WCAG AA, DESIGN.md §5). */
+  --accent-on-surface: #78350f;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-primary: #161513;
+  --bg-surface: #201e1b;
+  --text-primary: #f2efe9;
+  --text-secondary: #a8a29e;
+  --accent: #d97706;
+  --border: #2e2a25;
+  /* #F6F4EF sobre #D97706 fica abaixo de 4.5:1; no escuro usamos o fundo. */
+  --on-accent: #161513;
+  --accent-on-surface: #d97706;
+  color-scheme: dark;
+}
