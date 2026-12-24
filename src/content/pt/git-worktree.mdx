@@ -1,0 +1,17 @@
+---
+title: 'git worktree: duas branches abertas ao mesmo tempo, sem stash'
+type: til
+date: 2026-12-18
+tags: [git, ferramentas]
+draft: false
+---
+
+Em vez de `git stash` para revisar um PR, dá para abrir outra branch numa pasta separada que compartilha o mesmo repositório:
+
+```sh
+git worktree add ../homepage-review feature/nova-home
+cd ../homepage-review   # outra branch, mesmo .git
+git worktree remove ../homepage-review
+```
+
+Cada worktree tem seu próprio diretório de trabalho e índice; os commits e objetos são compartilhados.
