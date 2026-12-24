@@ -1,0 +1,72 @@
+---
+import { Font } from 'astro:assets';
+import Header, { type NavKey } from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { htmlLang, otherLocale, routePath, t, type Locale } from '../i18n/ui';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  /** Página equivalente no outro idioma. */
+  alternateHref: string;
+  /** false quando o outro idioma mostra só o aviso de “não traduzido” (sem hreflang). */
+  alternateExists?: boolean;
+  active?: NavKey;
+  noindex?: boolean;
+}
+
+const { locale, title, description, alternateHref, alternateExists = true, active, noindex = false } = Astro.props;
+const tr = t(locale);
+const fullTitle = title ? `${title} · Cleber Ribeiro` : tr('site.title');
+const desc = description ?? tr('site.description');
+// URLs sem barra final (exceto as raízes "/" e "/en/"), iguais aos links internos.
+const normalize = (path: string) => (/^\/(en\/)?$/.test(path) ? path : path.replace(/\/+$/, ''));
+const canonical = new URL(normalize(Astro.url.pathname), Astro.site);
+const other = otherLocale(locale);
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={htmlLang[locale]} href={canonical} />
+    {alternateExists && <link rel="alternate" hreflang={htmlLang[other]} href={new URL(alternateHref, Astro.site)} />}
+    <link rel="alternate" type="application/rss+xml" title={tr('site.title')} href={routePath(locale, 'rss')} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:locale" content={htmlLang[locale].replace('-', '_')} />
+    <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)" />
+
+    <!-- Aplica o tema antes da primeira pintura (sem flash de cor incorreta). -->
+    <script is:inline>
+      (() => {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {}
+        const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+
+    <Font cssVariable="--font-lato" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-zilla-slab" preload={[{ weight: 700, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-red-hat-mono" />
+  </head>
+  <body class="bg-primary text-ink">
+    <Header locale={locale} alternateHref={alternateHref} active={active} />
+    <main id="conteudo" class="mx-auto w-full max-w-reading px-6 pt-12 pb-20">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

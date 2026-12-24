@@ -1,0 +1,35 @@
+---
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const tr = t(Astro.props.locale);
+---
+
+<div hidden data-code-copy-labels data-copy={tr('note.copy')} data-copied={tr('note.copied')}></div>
+
+<script>
+  // Botões são gerados no build (src/lib/shiki-code-block.mjs) com `hidden`:
+  // só aparecem quando há JS e Clipboard API disponíveis.
+  const labels = document.querySelector<HTMLElement>('[data-code-copy-labels]')?.dataset;
+  if (navigator.clipboard && labels) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.code-block [data-copy]')) {
+      const code = button.closest('.code-block')?.querySelector('pre code');
+      if (!code) continue;
+      button.textContent = labels.copy ?? 'Copy';
+      button.hidden = false;
+      let timer: number | undefined;
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = labels.copied ?? 'Copied';
+        button.dataset.copied = '';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = labels.copy ?? 'Copy';
+          delete button.dataset.copied;
+        }, 1800);
+      });
+    }
+  }
+</script>

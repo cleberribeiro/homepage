@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthorCard from '../components/AuthorCard.astro';
+import Callout from '../components/Callout.astro';
+import CodeCopy from '../components/CodeCopy.astro';
+import Giscus from '../components/Giscus.astro';
+import PrevNext from '../components/PrevNext.astro';
+import { giscusEnabled } from '../config';
+import { isoDate, longDate, shortDate } from '../lib/dates';
+import { findTranslation, getAllNotes, getNotes, noteSlug, noteUrl, readingTime, siblings, type Note } from '../lib/notes';
+import { otherLocale, routePath, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  note: Note;
+}
+const { locale, note } = Astro.props;
+const tr = t(locale);
+const other = otherLocale(locale);
+const all = await getAllNotes();
+const translation = findTranslation(note, all, other);
+const alternateHref = translation ? noteUrl(translation) : routePath(other, 'notes', noteSlug(note));
+const { newer, older } = siblings(note, await getNotes(locale));
+const { Content } = await render(note);
+const { title, type, date, tags, summary } = note.data;
+const isArticle = type === 'article';
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={summary}
+  alternateHref={alternateHref}
+  alternateExists={Boolean(translation)}
+>
+  {
+    isArticle ? (
+      <article>
+        <header>
+          <div class="meta flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+            <time datetime={isoDate(date)}>{longDate(date, locale)}</time>
+            <span aria-hidden="true">·</span>
+            <span class="text-accent uppercase">{tr('badge.article')}</span>
+            <span aria-hidden="true">·</span>
+            <span>{tr('meta.readingTime')(readingTime(note))}</span>
+          </div>
+          <h1 class="display-lg mt-3">{title}</h1>
+          {summary && <p class="mt-4 text-[18px]/[28px] text-muted">{summary}</p>}
+          {tags.length > 0 && (
+            <ul class="meta mt-4 flex flex-wrap gap-2 text-muted">
+              {tags.map((tag) => (
+                <li>#{tag}</li>
+              ))}
+            </ul>
+          )}
+        </header>
+
+        <div class="prose-caderno mt-10">
+          <Content components={{ Callout }} />
+        </div>
+
+        <AuthorCard locale={locale} />
+        {giscusEnabled && <Giscus locale={locale} />}
+        <PrevNext
+          prev={older}
+          next={newer}
+          prevLabel={tr('note.prevArticle')}
+          nextLabel={tr('note.nextArticle')}
+          label={tr('nav.writing')}
+        />
+      </article>
+    ) : (
+      <article>
+        <a href={routePath(locale, 'home')} class="meta text-muted hover:text-accent">
+          {tr('note.back')}
+        </a>
+        <header class="mt-6">
+          <div class="meta flex flex-wrap items-center gap-2 text-muted">
+            <time datetime={isoDate(date)}>{shortDate(date, locale)}</time>
+            <span class="rounded-[4px] border border-subtle bg-surface px-1.5 text-ink">{tr('badge.til')}</span>
+            {tags.map((tag) => (
+              <span>#{tag}</span>
+            ))}
+          </div>
+          <h1 class="headline-md mt-3">{title}</h1>
+        </header>
+
+        <div class="prose-caderno mt-6">
+          <Content components={{ Callout }} />
+        </div>
+
+        <PrevNext prev={older} next={newer} prevLabel={tr('note.prev')} nextLabel={tr('note.next')} label="TIL" />
+      </article>
+    )
+  }
+  <CodeCopy locale={locale} />
+</BaseLayout>

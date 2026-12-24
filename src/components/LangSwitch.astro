@@ -1,0 +1,38 @@
+---
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  /** URL equivalente no outro idioma (ou a página de aviso de nota não traduzida). */
+  alternateHref: string;
+}
+const { locale, alternateHref } = Astro.props;
+const tr = t(locale);
+const items = [
+  { code: 'pt' as const, label: 'PT', lang: 'pt-BR' },
+  { code: 'en' as const, label: 'EN', lang: 'en' },
+];
+---
+
+<nav aria-label={tr('lang.label')} class="meta flex items-center gap-1.5">
+  {
+    items.map((item, i) => (
+      <>
+        {i > 0 && (
+          <span class="text-subtle" aria-hidden="true">
+            |
+          </span>
+        )}
+        {item.code === locale ? (
+          <span class="text-accent" aria-current="true">
+            {item.label}
+          </span>
+        ) : (
+          <a href={alternateHref} hreflang={item.lang} lang={item.lang} class="text-muted hover:text-ink">
+            {item.label}
+          </a>
+        )}
+      </>
+    ))
+  }
+</nav>

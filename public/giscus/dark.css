@@ -1,0 +1,24 @@
+/* Tema Giscus alinhado aos tokens do DESIGN.md (modo escuro). */
+@import url('https://giscus.app/themes/dark_dimmed.css');
+
+main {
+  --color-canvas-default: #161513;
+  --color-canvas-subtle: #201e1b;
+  --color-canvas-overlay: #201e1b;
+  --color-canvas-inset: #201e1b;
+  --color-fg-default: #f2efe9;
+  --color-fg-muted: #a8a29e;
+  --color-fg-subtle: #a8a29e;
+  --color-border-default: #2e2a25;
+  --color-border-muted: #2e2a25;
+  --color-accent-fg: #d97706;
+  --color-accent-emphasis: #d97706;
+  --color-accent-muted: rgb(217 119 6 / 40%);
+  --color-accent-subtle: #201e1b;
+  --color-btn-primary-bg: #d97706;
+  --color-btn-primary-hover-bg: #f59e0b;
+  --color-btn-primary-text: #161513;
+  --color-btn-primary-border: #d97706;
+  --color-btn-primary-hover-border: #f59e0b;
+  --color-segmented-control-bg: #201e1b;
+}

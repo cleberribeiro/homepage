@@ -1,0 +1,59 @@
+---
+import { shortDate, isoDate } from '../lib/dates';
+import { noteUrl, readingTime, type Note } from '../lib/notes';
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  note: Note;
+  locale: Locale;
+  /** Força a linha única (usado no arquivo). */
+  compact?: boolean;
+}
+const { note, locale, compact = false } = Astro.props;
+const tr = t(locale);
+const { title, type, date, tags, summary } = note.data;
+const href = noteUrl(note);
+const isArticle = type === 'article';
+const tag = tags[0];
+---
+
+<li data-feed-item data-type={type} data-tags={tags.join('|')} class="py-4">
+  {
+    isArticle && !compact ? (
+      <article>
+        <div class="meta flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+          <time datetime={isoDate(date)}>{shortDate(date, locale)}</time>
+          <span class="text-accent uppercase">{tr('badge.article')}</span>
+          {tag && <span>#{tag}</span>}
+          <span aria-hidden="true">·</span>
+          <span>{tr('meta.readingTime')(readingTime(note))}</span>
+        </div>
+        <h3 class="mt-1.5 font-display text-[20px]/[28px] font-bold tracking-[-0.01em]">
+          <a href={href} class="text-ink hover:text-accent">
+            {title}
+          </a>
+        </h3>
+        {summary && <p class="mt-1 text-muted">{summary}</p>}
+      </article>
+    ) : (
+      <article class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+        <div class="meta flex shrink-0 flex-wrap items-center gap-2 text-muted">
+          <time datetime={isoDate(date)} class="w-[52px]">
+            {shortDate(date, locale)}
+          </time>
+          {isArticle ? (
+            <span class="rounded-[4px] border border-transparent px-1.5 text-accent uppercase">{tr('badge.article')}</span>
+          ) : (
+            <span class="rounded-[4px] border border-subtle bg-surface px-1.5 text-ink">{tr('badge.til')}</span>
+          )}
+          {tag && <span>#{tag}</span>}
+        </div>
+        <h3 class="font-sans text-base/[26px] font-normal">
+          <a href={href} class="text-ink hover:text-accent">
+            {title}
+          </a>
+        </h3>
+      </article>
+    )
+  }
+</li>
